@@ -1,8 +1,8 @@
-# Tugas 6 | Komputasi Awan
+# Tugas 7 | Komputasi Awan
 
-Backend Express menampilkan penghitung kunjungan yang disimpan di Redis. Compose
-menjalankan layanan `web`, `db` (Redis dengan volume persisten), dan `tunnel`
-(Cloudflare Tunnel).
+Proyek ini melanjutkan backend Tugas 6: Express menampilkan penghitung kunjungan
+yang disimpan di Redis. Docker Compose menjalankan layanan `web`, `db` (Redis
+dengan volume persisten), dan `tunnel` (Cloudflare Tunnel).
 
 ## Konfigurasi dan jalankan
 
@@ -11,11 +11,14 @@ menjalankan layanan `web`, `db` (Redis dengan volume persisten), dan `tunnel`
    `TUNNEL_TOKEN` dengan token tunnel Cloudflare yang sudah dikonfigurasi agar
    hostname publik diarahkan ke `http://web:3000`.
 3. Jalankan `docker compose up -d --build`, lalu verifikasi dengan
-   `docker compose ps`. Aplikasi lokal tersedia di `http://localhost:3000`.
+   `docker compose ps`. Akses aplikasi melalui hostname publik Cloudflare Tunnel.
+
+Layanan `web` mendengarkan pada port 3000 di dalam jaringan Compose, tetapi
+port tersebut tidak dipublikasikan ke host.
 
 Jangan masukkan `.env` ke laporan atau unggah ke repositori.
 
-## Tag dan push image
+## Push image manual (Tugas 6)
 
 ```powershell
 docker login
@@ -44,12 +47,30 @@ publik Anda sebelum mengumpulkan.
 
 ## CI/CD GitHub Actions (Tugas 7)
 
-Unggah kode proyek ke repositori GitHub pada branch `main`. Di **Settings >
-Secrets and variables > Actions**, tambahkan repository secrets
-`DOCKERHUB_USERNAME` dan `DOCKERHUB_TOKEN`. Token harus dibuat dari Docker Hub;
-jangan menyimpan atau menampilkan nilainya di kode, log, maupun screenshot.
+Unggah kode proyek ke repositori GitHub publik pada branch `main`. Di
+**Settings > Secrets and variables > Actions**, tambahkan repository secrets:
 
-Workflow `.github/workflows/docker-ci.yml` berjalan setiap kali ada push ke
-`main` dan membangun lalu mengunggah image
-`<DOCKERHUB_USERNAME>/tugas6-web:latest` ke Docker Hub. Perubahan judul halaman
-ke Tugas 7 di `src/server.js` dapat digunakan untuk menguji pemicu otomatis.
+- `DOCKERHUB_USERNAME`: username Docker Hub.
+- `DOCKERHUB_TOKEN`: Docker Hub access token dengan izin repository **Read &
+  Write**.
+
+Workflow `.github/workflows/docker-ci.yml` berjalan saat ada push ke `main`.
+Workflow melakukan checkout kode, login ke Docker Hub menggunakan kedua
+secrets, lalu membangun dan mengunggah
+`<DOCKERHUB_USERNAME>/tugas6-web:latest`. Perubahan judul halaman ke Tugas 7 di
+`src/server.js` menjadi perubahan kecil untuk menguji pemicu otomatis.
+
+### Bukti Tugas 7
+
+Masukkan bukti berikut ke dalam satu laporan PDF atau dokumen:
+
+- Halaman utama repositori GitHub yang memperlihatkan daftar file dan branch
+  `main`.
+- Daftar Actions secrets yang memperlihatkan nama
+  `DOCKERHUB_USERNAME` dan `DOCKERHUB_TOKEN` saja. Jangan tampilkan nilainya.
+- Isi workflow YAML dan file tersebut terlihat di `.github/workflows/`.
+- Tab Actions yang menunjukkan workflow berhasil.
+- Halaman Docker Hub yang menunjukkan image dan waktu pembaruan terbaru.
+- Tautan video pengujian CI/CD, sesuai instruksi pengumpulan.
+
+Cantumkan juga nama, student ID, URL image Docker Hub, dan URL repositori GitHub.
